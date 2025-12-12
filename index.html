@@ -257,14 +257,8 @@
                         <button onclick="filterAdminList('gift')" id="filter-admin-gift" class="flex-1 py-2 rounded-xl text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700 transition-all">المتجر</button>
                     </div>
                     
-                    <!-- Restore Default Data Button -->
-                    <div class="mb-4 text-center">
-                        <button onclick="seedDatabase()" id="seed-btn" class="text-xs bg-indigo-600/30 text-indigo-300 px-4 py-2 rounded-lg hover:bg-indigo-600 hover:text-white transition-colors border border-indigo-500/50">
-                            <i class="fa-solid fa-database mr-2"></i>استعادة المنتجات الافتراضية
-                        </button>
-                        <p class="text-[10px] text-slate-500 mt-1">اضغط هنا إذا اختفت المنتجات من الأقسام الأخرى</p>
-                    </div>
-
+                    <!-- Restore Default Data Button REMOVED AS REQUESTED -->
+                    <!-- Container for list -->
                     <div id="admin-products-list" class="space-y-3 pb-20">
                         <div class="text-center text-slate-500 py-4">جاري تحميل المنتجات...</div>
                     </div>
@@ -461,17 +455,8 @@
         
         const appId = (typeof __app_id !== 'undefined') ? __app_id : "student-platform-default";
 
-        // --- Initial Data ---
-        const initialProducts = [
-            { id: 'm1', title: 'تأثير المضادات الحيوية', price: '15,000', pdfPrice: '5,000', tag: 'طبية', section: 'research', image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=500&q=60' },
-            { id: 'm2', title: 'ارتفاع ضغط الدم: الأسباب والعلاج', price: '15,000', pdfPrice: '5,000', tag: 'طبية', section: 'research', image: 'https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?w=500&q=60' },
-            { id: 'm3', title: 'دور التغذية في تعزيز المناعة', price: '15,000', tag: 'طبية', section: 'research', image: 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=500&q=60' },
-            { id: 'e1', title: 'مادة دوائر الكترونية (Electronic Circuits)', price: '15,000', pdfPrice: '5,000', tag: 'هندسية', section: 'research', image: 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?w=500&q=60' },
-            { id: 'e2', title: 'معمارية الحاسوب (Computer Architecture)', price: '15,000', pdfPrice: '5,000', tag: 'هندسية', section: 'research', image: 'https://images.unsplash.com/photo-1555680202-c86f0e12f086?w=500&q=60' },
-            { id: 'l1', title: 'الحماية الجنائية للملكية الفكرية', price: '15,000', pdfPrice: '5,000', tag: 'قانون', section: 'research', image: 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=500&q=60' },
-            { id: 'g1', title: 'ساعة رجالية فخمة', price: '25,000', tag: 'هدايا', section: 'gift', image: 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=500&q=60' },
-            { id: 'b1', title: 'كتاب Clean Code', price: '12,000', tag: 'كتب', section: 'gift', image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&q=60' },
-        ];
+        // --- Initial Data (Empty as requested) ---
+        const initialProducts = [];
 
         // State
         let products = [];
@@ -588,12 +573,11 @@
             document.getElementById('order-item-type').value = type;
             
             const priceContainer = document.getElementById('price-options-container');
-            priceContainer.innerHTML = ''; // Clear previous options
+            priceContainer.innerHTML = ''; 
 
             const product = products.find(p => p.id === id);
             
             if (product && product.pdfPrice && type !== 'custom') {
-                // Show Radio Options
                 priceContainer.innerHTML = `
                     <label class="flex items-center justify-between p-3 bg-slate-800 rounded-xl border border-slate-700 cursor-pointer hover:border-blue-500 transition-all">
                         <span class="text-sm">كامل (طباعة وتوصيل)</span>
@@ -611,7 +595,6 @@
                     </label>
                 `;
             } else {
-                // Standard single price
                 document.getElementById('order-item-price').value = price;
                 priceContainer.innerHTML = `
                     <div class="flex justify-between items-center p-3 bg-slate-800/50 rounded-xl border border-slate-700/50">
@@ -638,7 +621,6 @@
             }, 300);
         };
 
-        // Admin Functions
         window.checkAdmin = function() {
             const pass = document.getElementById('admin-password').value;
             if (pass === 'alikuka') {
@@ -922,37 +904,6 @@
             }
         };
 
-        window.seedDatabase = async function() {
-            if(isDemoMode) {
-                window.showToast("لا يمكن الاستعادة في الوضع التجريبي", true);
-                return;
-            }
-            
-            if(!confirm("هل أنت متأكد من استعادة البيانات الافتراضية؟ سيتم إضافة المنتجات الأساسية إلى المتجر.")) return;
-
-            const btn = document.getElementById('seed-btn');
-            if(btn) btn.innerHTML = '<div class="loader border-indigo-400 border-t-indigo-200 w-4 h-4 mx-auto"></div>';
-
-            try {
-                const batchPromises = initialProducts.map(prod => {
-                    return setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', prod.id), {
-                        ...prod,
-                        createdAt: serverTimestamp(),
-                        updatedAt: serverTimestamp()
-                    });
-                });
-                
-                await Promise.all(batchPromises);
-                window.showToast("تم استعادة المنتجات الافتراضية بنجاح");
-                fetchProducts();
-            } catch (e) {
-                console.error(e);
-                window.showToast("حدث خطأ أثناء الاستعادة", true);
-            } finally {
-                if(btn) btn.innerHTML = '<i class="fa-solid fa-database mr-2"></i>استعادة المنتجات الافتراضية';
-            }
-        };
-
         window.submitOrder = async function(e) {
             e.preventDefault();
             const btn = document.getElementById('confirm-order-btn');
@@ -1030,8 +981,6 @@
                 isDemoMode = true;
                 window.updateStatusDot(false);
                 window.showToast("وضع غير متصل (تجريبي)", true);
-                // Fallback to local
-                products = initialProducts;
                 renderProducts();
                 renderGifts();
             }
@@ -1050,7 +999,6 @@
 
         async function fetchProducts() {
             if(isDemoMode) { 
-                products = initialProducts; // Use local in demo
                 renderProducts();
                 renderGifts();
                 return; 
@@ -1069,10 +1017,9 @@
                 products = fetchedProducts;
 
                 if (products.length === 0) {
-                    // If DB empty, show empty state but do NOT overwrite variable yet
-                    // Wait for user to click "Seed"
-                    renderProducts(); // Will show empty msg
-                    renderGifts();    // Will show empty msg
+                    // Show empty state message instead of dummy data
+                    renderProducts(); 
+                    renderGifts();    
                 } else {
                     renderProducts();
                     renderGifts();
@@ -1087,8 +1034,6 @@
                 if(error.code === 'permission-denied' || error.message.includes('permission')) {
                      window.showToast("تنبيه: تعمل المنصة ببيانات تجريبية", true);
                 }
-                // Fallback
-                products = initialProducts;
                 renderProducts();
                 renderGifts();
             }
@@ -1224,59 +1169,6 @@
                     </div>
                 </div>
             `).join('');
-        }
-
-        function renderEmptyState(isDisplayOnly = false) {
-            // بيانات وهمية للعرض فقط في حالة عدم وجود اتصال أو بيانات
-            const dummyProducts = initialProducts;
-            
-            if(isDisplayOnly) {
-                // إذا كان للعرض فقط، نستخدم مصفوفة مؤقتة للعرض دون تعديل المتغير الرئيسي products إلا إذا كان فارغاً
-                const displayList = products.length > 0 ? products : dummyProducts;
-                
-                // تحديث العرض يدوياً باستخدام القائمة المؤقتة
-                const grid = document.getElementById('products-grid');
-                let displayResearch = displayList.filter(p => !p.section || p.section === 'research');
-                if (currentResearchCategory !== 'all') displayResearch = displayResearch.filter(p => p.tag === currentResearchCategory);
-                
-                grid.innerHTML = displayResearch.map(product => `
-                    <div class="glass-card rounded-2xl p-3 flex gap-4 items-center animate-fade-in relative group overflow-hidden opacity-70">
-                        <div class="w-24 h-24 rounded-xl bg-slate-800 flex-shrink-0 overflow-hidden relative">
-                             <img src="${product.image}" class="w-full h-full object-cover">
-                             <div class="absolute top-0 right-0 bg-gray-600 px-2 py-1 text-[10px] rounded-bl-lg text-white font-bold shadow text-center leading-3">${product.price} د.ع<div class="text-[8px] font-normal opacity-90">مثال توضيحي</div></div>
-                        </div>
-                        <div class="flex-1">
-                            <span class="text-[10px] text-slate-400 border border-slate-600 px-1.5 py-0.5 rounded-md mb-1 inline-block">${product.tag || 'عام'}</span>
-                            <h3 class="font-bold text-base leading-tight mb-1 text-white">${product.title}</h3>
-                            <p class="text-xs text-slate-400 mb-3 line-clamp-2">هذا نموذج عرض فقط (غير متصل).</p>
-                        </div>
-                    </div>
-                `).join('');
-                
-                // Gifts logic similar...
-                const giftGrid = document.getElementById('gifts-grid');
-                let displayGifts = displayList.filter(p => p.section === 'gift');
-                if (currentGiftCategory !== 'all') displayGifts = displayGifts.filter(p => p.tag === currentGiftCategory);
-                
-                giftGrid.innerHTML = displayGifts.map(product => `
-                    <div class="glass-card rounded-2xl p-3 flex flex-col gap-2 animate-fade-in relative group overflow-hidden opacity-70">
-                        <div class="w-full aspect-square rounded-xl bg-slate-800 overflow-hidden relative">
-                             <img src="${product.image}" class="w-full h-full object-cover">
-                             <div class="absolute bottom-2 right-2 bg-gray-600 px-2 py-1 text-[10px] rounded-lg text-white font-bold shadow opacity-90">${product.price}</div>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-sm leading-tight mb-1 text-white line-clamp-1">${product.title}</h3>
-                            <p class="text-[10px] text-slate-400">مثال توضيحي</p>
-                        </div>
-                    </div>
-                `).join('');
-
-            } else {
-                // الوضع القديم (تعبئة المتغير الرئيسي)
-                products = dummyProducts;
-                renderProducts();
-                renderGifts();
-            }
         }
 
         initAuth();
